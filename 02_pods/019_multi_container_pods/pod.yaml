@@ -1,0 +1,12 @@
+# Two containers in one pod: a web server, and a helper next to it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: duo
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+    - name: helper
+      image: busybox:1.38
+      command: ["sleep", "3600"]

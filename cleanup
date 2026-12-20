@@ -1,0 +1,65 @@
+#!/bin/sh
+# Remove what the lessons and quizzes left behind in the course's cluster:
+# ./cleanup
+#
+# Each lesson removes what it makes when it finishes, but a lesson stopped
+# halfway with Ctrl-C can leave things behind. This works only on the
+# course's own cluster, kind-k8s-learn, and leaves the parts of Kubernetes
+# itself alone. To start over completely instead: ./cluster down, then
+# ./cluster up
+cd "$(dirname "$0")" || exit 1
+
+kube() {
+    kubectl --context kind-k8s-learn "$@"
+}
+
+kube get --raw /readyz >/dev/null 2>&1 || { echo "The cluster kind-k8s-learn is not answering; try ./cluster up" >&2; exit 1; }
+
+say() {
+    echo "removing $*"
+}
+
+# Helm releases, in any namespace.
+if command -v helm >/dev/null; then
+    # The first two columns of the table are the release and its namespace.
+    helm --kube-context kind-k8s-learn list -A 2>/dev/null | awk 'NR > 1 { print $2, $1 }' |
+        while read -r namespace release; do
+            say "Helm release $release (namespace $namespace)"
+            helm --kube-context kind-k8s-learn uninstall -n "$namespace" "$release" >/dev/null
+        done
+fi
+
+# Namespaces that lessons and quizzes make.
+for name in $(kube get namespaces -o name | grep -E '^namespace/(quiz|learn-.*)$'); do
+    say "$name"
+    kube delete pods --all -n "${name#namespace/}" --grace-period=0 --force >/dev/null 2>&1
+    kube delete "$name" >/dev/null
+done
+
+# Everything in the default namespace, apart from what Kubernetes puts there.
+kube delete pods --all -n default --grace-period=0 --force >/dev/null 2>&1
+for kind in deployments replicasets statefulsets daemonsets jobs cronjobs pods \
+    services configmaps secrets serviceaccounts persistentvolumeclaims \
+    ingresses networkpolicies roles rolebindings poddisruptionbudgets \
+    horizontalpodautoscalers resourcequotas limitranges; do
+    names=$(kube get "$kind" -n default -o name 2>/dev/null |
+        grep -v -E '^(service/kubernetes|configmap/kube-root-ca.crt|serviceaccount/default)$')
+    [ -z "$names" ] || { say $names; kube delete -n default $names >/dev/null; }
+done
+
+# Things that belong to no namespace, which lessons name learn-...
+for kind in clusterroles clusterrolebindings persistentvolumes priorityclasses storageclasses ingressclasses; do
+    names=$(kube get "$kind" -o name 2>/dev/null | grep '^[^/]*/learn-')
+    [ -z "$names" ] || { say $names; kube delete $names >/dev/null; }
+done
+
+# Resource types that the Helm lessons add (Traefik, Gateway API, cert-manager).
+names=$(kube get customresourcedefinitions -o name | grep -E '\.(traefik\.io|traefik\.containo\.us|gateway\.networking\.k8s\.io|gateway\.networking\.x-k8s\.io|cert-manager\.io|acme\.cert-manager\.io)$')
+[ -z "$names" ] || { say "the resource types added by Helm lessons"; kube delete $names >/dev/null; }
+
+# Nodes taken out of service by the scheduling lessons.
+for node in $(kube get nodes -o name); do
+    kube uncordon "$node" >/dev/null
+done
+
+echo "done"

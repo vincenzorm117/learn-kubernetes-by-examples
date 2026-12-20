@@ -1,0 +1,22 @@
+# Two client pods that only wait. Only the first has the label role=frontend.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  labels:
+    role: frontend
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stranger
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: polite
+spec:
+  containers:
+    - name: app
+      image: busybox:1.38
+      # The shell exits as soon as SIGTERM arrives.
+      command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]
+      lifecycle:
+        # Runs before SIGTERM is sent, for example to finish open requests.
+        preStop:
+          exec:
+            command: ["sleep", "2"]

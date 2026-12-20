@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: modest
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+      resources:
+        requests:          # what the scheduler sets aside for it on a node
+          cpu: 100m        # a tenth of a CPU
+          memory: 32Mi
+        limits:            # what it may use at most
+          cpu: 500m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hungry
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hungry
+      image: python:3.14-alpine
+      # Tries to fill 200MB of memory, with a limit of 50Mi.
+      command: ["python", "-c", "data = bytearray(200 * 1024 * 1024); print('never printed')"]
+      resources:
+        limits:
+          memory: 50Mi

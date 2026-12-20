@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Everything in the base, with dev- in front of each name.
+resources:
+  - ../../base
+namePrefix: dev-
+
+# includeSelectors adds the label to the selectors too, so that dev-web
+# only finds dev pods, and prod-web only prod pods.
+labels:
+  - pairs:
+      env: dev
+    includeSelectors: true

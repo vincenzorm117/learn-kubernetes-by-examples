@@ -1,0 +1,35 @@
+#!/bin/sh
+# Run a lesson by number: ./run 47
+# Each command is printed after a $, and then its output.
+cd "$(dirname "$0")" || exit 1
+
+case "$1" in
+    ''|*[!0-9]*) echo "usage: ./run <lesson number>" >&2; exit 2 ;;
+esac
+
+# Strip leading zeros so that 47 and 047 both work.
+number=$(printf '%s' "$1" | sed 's/^0*//')
+prefix=$(printf '%03d' "${number:-0}")
+
+# Lessons only ever run against the course's own cluster.
+context=$(kubectl config current-context 2>/dev/null)
+if [ "$context" != kind-k8s-learn ]; then
+    echo "kubectl is pointed at '${context:-nothing}', not the course's cluster." >&2
+    echo "Create it with ./cluster up, or switch to it with: kubectl config use-context kind-k8s-learn" >&2
+    exit 1
+fi
+kubectl get --raw /readyz >/dev/null 2>&1 || { echo "The cluster is not answering. Is Docker running? Try ./cluster up" >&2; exit 1; }
+
+for path in [0-9][0-9]_*/"$prefix"_*; do
+    [ -e "$path" ] || { echo "no lesson $prefix" >&2; exit 2; }
+    # A lesson is either a single script, or a folder holding lesson.sh and
+    # the files it uses. Either way it runs from the folder it lives in.
+    if [ -d "$path" ]; then
+        cd "$path" || exit 1
+        script=lesson.sh
+    else
+        cd "$(dirname "$path")" || exit 1
+        script=$(basename "$path")
+    fi
+    PS4='$ ' exec sh -x "./$script"
+done

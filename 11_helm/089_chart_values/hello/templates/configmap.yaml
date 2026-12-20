@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-settings
+data:
+  # quote puts the value in quotes, so YAML always reads it as text.
+  message: {{ .Values.message | quote }}
+  # default gives a value when the setting is missing or empty.
+  color: {{ .Values.color | default "blue" | quote }}

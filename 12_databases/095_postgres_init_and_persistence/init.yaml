@@ -1,0 +1,10 @@
+# SQL that the postgres image runs once, when it sets up a new, empty
+# database: every .sql file it finds in /docker-entrypoint-initdb.d.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  schema.sql: |
+    create table visits (id serial primary key, at timestamptz default now());
+    insert into visits default values;

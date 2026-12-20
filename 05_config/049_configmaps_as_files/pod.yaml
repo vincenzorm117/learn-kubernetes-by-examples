@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.30-alpine
+      volumeMounts:
+        # Puts the volume called pages over nginx's folder of web pages.
+        - name: pages
+          mountPath: /usr/share/nginx/html
+  volumes:
+    # A volume made from the ConfigMap: one file per key.
+    - name: pages
+      configMap:
+        name: site

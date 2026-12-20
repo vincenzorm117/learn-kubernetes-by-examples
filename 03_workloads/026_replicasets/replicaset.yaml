@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: web
+spec:
+  replicas: 3              # how many pods to keep running
+  selector:                # which pods count as its own
+    matchLabels:
+      app: web
+  template:                # how to make a new pod: a pod manifest without a name
+    metadata:
+      labels:
+        app: web           # must match the selector
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.30-alpine

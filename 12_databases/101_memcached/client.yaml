@@ -1,0 +1,11 @@
+# busybox has nc, which can talk Memcached's plain text protocol.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: client
+      image: busybox:1.38
+      command: ["sleep", "3600"]

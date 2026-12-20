@@ -1,0 +1,10 @@
+replicas: 1
+image: nginx:1.30-alpine
+
+service:
+  enabled: false
+  port: 80
+
+# The text for the ConfigMap. Its colour has no default here: the template
+# picks one.
+message: hello from Helm

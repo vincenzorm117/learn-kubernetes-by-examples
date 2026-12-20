@@ -1,0 +1,25 @@
+# A pod that mounts the Secret hello-tls as files in /tls, and installs
+# openssl to read the certificate with. The readiness probe (lesson 063)
+# keeps the pod from counting as ready until openssl is there.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reader
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: alpine
+      image: alpine:3.25
+      command: ["sh", "-c", "apk add --no-cache openssl > /dev/null && sleep 3600"]
+      readinessProbe:
+        exec:
+          command: ["which", "openssl"]
+        periodSeconds: 2
+      volumeMounts:
+        - name: tls
+          mountPath: /tls
+          readOnly: true
+  volumes:
+    - name: tls
+      secret:
+        secretName: hello-tls

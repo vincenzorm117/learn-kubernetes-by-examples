@@ -1,0 +1,16 @@
+# A pod that mounts a ConfigMap called settings, which does not exist yet.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: needs-settings
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+      volumeMounts:
+        - name: settings
+          mountPath: /etc/settings
+  volumes:
+    - name: settings
+      configMap:
+        name: settings

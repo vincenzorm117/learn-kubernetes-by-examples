@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+  annotations:
+    # Notes for people and tools. Values are text, of any length.
+    description: The front page of the shop.
+    contact: web-team@example.com
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

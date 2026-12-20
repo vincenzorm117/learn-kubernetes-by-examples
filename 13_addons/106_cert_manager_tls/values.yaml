@@ -1,0 +1,9 @@
+# Settings for the cert-manager chart, in place of its defaults.
+
+crds:
+  # Install cert-manager's resource types (Certificate, ClusterIssuer and
+  # others) along with it...
+  enabled: true
+  # ...and remove them again on `helm uninstall`. By default the chart keeps
+  # them, so that uninstalling never deletes anyone's certificates.
+  keep: false

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: careful
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate     # the default
+    rollingUpdate:
+      maxSurge: 1           # at most 1 pod more than replicas during the update
+      maxUnavailable: 0     # never fewer ready pods than replicas
+  selector:
+    matchLabels:
+      app: careful
+  template:
+    metadata:
+      labels:
+        app: careful
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.30-alpine

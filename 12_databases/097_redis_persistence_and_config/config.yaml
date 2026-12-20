@@ -1,0 +1,14 @@
+# A redis.conf file, kept in a ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+data:
+  redis.conf: |
+    # Write every change to an append-only file in /data, so that the
+    # data survives a restart.
+    appendonly yes
+    # Use at most 50 MB of memory. When it is full, drop the least
+    # recently used keys to make room, as a cache would.
+    maxmemory 50mb
+    maxmemory-policy allkeys-lru

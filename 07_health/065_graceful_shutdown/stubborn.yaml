@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stubborn
+spec:
+  # Wait at most 5 seconds after SIGTERM, instead of the usual 30.
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: app
+      image: busybox:1.38
+      # sleep, as process 1, ignores SIGTERM.
+      command: ["sleep", "3600"]

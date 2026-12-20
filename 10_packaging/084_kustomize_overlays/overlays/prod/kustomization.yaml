@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+namePrefix: prod-
+
+labels:
+  - pairs:
+      env: prod
+    includeSelectors: true
+
+# Three copies in production.
+replicas:
+  - name: web
+    count: 3
+
+# A patch: only the fields to change, in the shape of the resource.
+patches:
+  - path: memory.yaml

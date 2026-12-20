@@ -1,0 +1,19 @@
+# Settings for the prometheus chart, in place of its defaults. The chart can
+# also install several companions; this lesson needs only the server.
+alertmanager:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+
+server:
+  # Collect numbers every 15 seconds instead of every minute.
+  global:
+    scrape_interval: 15s
+  # Keep the data in the pod only, which is lost when it stops. A real
+  # setup keeps it on a PersistentVolume (section 6).
+  persistentVolume:
+    enabled: false

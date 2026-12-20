@@ -1,0 +1,23 @@
+# Asks for the class learn-fast by name.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fast
+spec:
+  storageClassName: learn-fast
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi
+---
+# Asks for a class that does not exist, so it is never answered.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lost
+spec:
+  storageClassName: no-such-class
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi

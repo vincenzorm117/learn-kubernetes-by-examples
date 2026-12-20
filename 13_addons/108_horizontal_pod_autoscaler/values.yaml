@@ -1,0 +1,8 @@
+# Settings for the metrics-server chart, in place of its defaults.
+
+# metrics-server reads each node's numbers from the kubelet, the part of
+# Kubernetes that runs on every node. In a kind cluster the kubelets use
+# certificates that metrics-server cannot check, so it is told not to.
+# Never do this in a real cluster.
+args:
+  - --kubelet-insecure-tls

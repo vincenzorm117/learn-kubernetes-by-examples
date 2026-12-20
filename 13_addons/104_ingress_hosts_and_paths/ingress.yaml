@@ -1,0 +1,36 @@
+# One Ingress, two hosts. On shop.example the path picks the Service; on
+# banana.example everything goes to banana.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fruit
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: shop.example
+      http:
+        paths:
+          - path: /apple
+            pathType: Prefix
+            backend:
+              service:
+                name: apple
+                port:
+                  number: 80
+          - path: /banana
+            pathType: Prefix
+            backend:
+              service:
+                name: banana
+                port:
+                  number: 80
+    - host: banana.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: banana
+                port:
+                  number: 80

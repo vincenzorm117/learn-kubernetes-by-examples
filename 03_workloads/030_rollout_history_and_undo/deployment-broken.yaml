@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  annotations:
+    kubernetes.io/change-cause: "a broken command"
+spec:
+  replicas: 3
+  # A new pod only counts once it has stayed ready for 5 seconds, so a
+  # container that crashes soon after starting never counts.
+  minReadySeconds: 5
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.30-alpine
+          # A mistake: the container exits at once, so it never becomes ready.
+          command: ["sh", "-c", "exit 1"]

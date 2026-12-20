@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-settings
+# Settings as keys and text values. Numbers must be quoted: every value is
+# text.
+data:
+  colour: blue
+  retries: "3"
+  welcome.txt: |
+    Hello!
+    This value has two lines.

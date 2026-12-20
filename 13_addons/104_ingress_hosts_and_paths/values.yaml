@@ -1,0 +1,19 @@
+# Settings for the Traefik chart, in place of its defaults. To see them
+# all: helm show values oci://ghcr.io/traefik/helm/traefik --version 43.3.0
+
+# Reach Traefik through port 30080 on the nodes, which the course's cluster
+# connects to port 30080 on your machine.
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+
+# Read only the standard Ingress resources (lesson 103), not Traefik's own
+# resource types, which the lesson leaves out with --skip-crds.
+providers:
+  kubernetesCRD:
+    enabled: false
+  kubernetesIngress:
+    enabled: true

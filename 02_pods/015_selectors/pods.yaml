@@ -1,0 +1,36 @@
+# Three pods of a small shop, labelled by app and by tier.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-web
+  labels:
+    app: shop
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-cache
+  labels:
+    app: shop
+    tier: cache
+spec:
+  containers:
+    - name: cache
+      image: nginx:1.30-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: blog-web
+  labels:
+    app: blog
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

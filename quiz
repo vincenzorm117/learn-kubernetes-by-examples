@@ -1,0 +1,170 @@
+#!/bin/sh
+# Check your answers to a quiz: ./quiz 5
+# Check a single challenge, with full details: ./quiz 5 3
+# Check the worked answers instead of yours: ANSWERS=1 ./quiz 5
+cd "$(dirname "$0")" || exit 1
+root=$(pwd)
+
+usage() {
+    echo "usage: ./quiz <quiz number> [challenge number]" >&2
+    exit 2
+}
+
+# Turns 5 or 05 into 05; anything that is not a number is an error.
+two_digits() {
+    case "$1" in
+        ''|*[!0-9]*) usage ;;
+    esac
+    number=$(printf '%s' "$1" | sed 's/^0*//')
+    printf '%02d' "${number:-0}"
+}
+
+quiz=$(two_digits "$1") || exit 2
+file=$(ls "$quiz"_*/quiz.sh 2>/dev/null)
+[ -n "$file" ] || { echo "no quiz $quiz" >&2; exit 2; }
+dir=$(dirname "$file")
+
+# Quizzes only ever run against the course's own cluster.
+context=$(kubectl config current-context 2>/dev/null)
+if [ "$context" != kind-k8s-learn ]; then
+    echo "kubectl is pointed at '${context:-nothing}', not the course's cluster." >&2
+    echo "Create it with ./cluster up, or switch to it with: kubectl config use-context kind-k8s-learn" >&2
+    exit 1
+fi
+kubectl get --raw /readyz >/dev/null 2>&1 || { echo "The cluster is not answering. Is Docker running? Try ./cluster up" >&2; exit 1; }
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/learn-quiz.XXXXXX") || exit 1
+
+# The checks use a copy of your kubectl settings in which the current
+# namespace is quiz, so your own settings are never changed.
+kubectl config view --minify --flatten --context kind-k8s-learn > "$work/kubeconfig" || exit 1
+KUBECONFIG=$work/kubeconfig
+export KUBECONFIG
+kubectl config set-context --current --namespace=quiz > /dev/null || exit 1
+
+# Everything a check makes is in the namespace quiz, or, for things that
+# belong to no namespace, named learn-quiz... All of it is removed after each
+# check, and again if the quiz is stopped with Ctrl-C.
+clean_up() {
+    kubectl delete pods --all -n quiz --grace-period=0 --force > /dev/null 2>&1
+    names=$(kubectl get namespaces -o name | grep -E '^namespace/(quiz|learn-quiz.*)$')
+    [ -z "$names" ] || kubectl delete $names --wait=true > /dev/null 2>&1
+    for kind in clusterroles clusterrolebindings persistentvolumes priorityclasses storageclasses; do
+        names=$(kubectl get "$kind" -o name | grep "^[^/]*/learn-quiz")
+        [ -z "$names" ] || kubectl delete $names > /dev/null 2>&1
+    done
+    # Images that checks build on your machine, named k8s-learn-quiz...
+    names=$(docker image ls --format '{{.Repository}}:{{.Tag}}' 2>/dev/null | grep '^k8s-learn-quiz')
+    [ -z "$names" ] || docker image rm -f $names > /dev/null 2>&1
+}
+trap 'clean_up; rm -rf "$work"' EXIT
+trap 'exit 130' INT TERM
+
+# ---------------------------------------------------------------------------
+# Helpers for the challenges and the checks in quiz.sh.
+# ---------------------------------------------------------------------------
+
+# The placeholder in every unanswered challenge.
+todo() {
+    : > "$work/todo"
+    exit 0
+}
+
+# Stops the check with a message.
+fail() {
+    printf '%s\n' "$*"
+    exit 1
+}
+
+# expect ACTUAL EXPECTED: the two texts must be the same.
+expect() {
+    [ "$1" = "$2" ] || fail "expected: $2
+     got: $1"
+}
+
+# expect_contains TEXT PART: PART must appear somewhere in TEXT.
+expect_contains() {
+    case "$1" in
+        *"$2"*) ;;
+        *) fail "expected to find: $2
+     in: $1" ;;
+    esac
+}
+
+# text_of CHALLENGE: the text (a manifest, a Dockerfile) that a challenge
+# writes out. A line holding only TODO means it is not done yet.
+text_of() {
+    "$1" > "$work/text" || fail "$1 failed"
+    if grep -qx 'TODO' "$work/text"; then
+        : > "$work/todo"
+        exit 0
+    fi
+    cat "$work/text"
+}
+
+# apply_text CHALLENGE: kubectl apply the manifest a challenge writes out.
+apply_text() {
+    text_of "$1" > "$work/manifest.yaml"
+    kubectl apply -f "$work/manifest.yaml" > "$work/apply-output" 2>&1 ||
+        fail "$(cat "$work/apply-output")
+kubectl apply failed"
+}
+
+# ---------------------------------------------------------------------------
+
+# run_check NAME: runs one check in a fresh, empty folder and a fresh, empty
+# namespace, leaving its output in $work/output and ok, todo or FAILED in
+# $result.
+run_check() {
+    rm -rf "$work/todo" "$work/check"
+    mkdir "$work/check"
+    kubectl create namespace quiz > /dev/null || exit 1
+    (
+        cd "$work/check" || exit 1
+        . "$root/$dir/quiz.sh"
+        if [ -n "$ANSWERS" ]; then
+            . "$root/$dir/quiz_answers.sh"
+        fi
+        "$1"
+    ) > "$work/output" 2>&1 < /dev/null
+    status=$?
+    clean_up
+    if [ -e "$work/todo" ]; then
+        result=todo
+    elif [ "$status" -eq 0 ]; then
+        result=ok
+    else
+        result=FAILED
+    fi
+}
+
+clean_up
+checks=$(grep -o '^c[0-9][0-9]_[a-z0-9_]*' "$file")
+
+if [ $# -gt 1 ]; then
+    challenge=$(two_digits "$2") || exit 2
+    name=$(printf '%s\n' "$checks" | grep "^c${challenge}_")
+    [ -n "$name" ] || { echo "quiz $quiz has no challenge $challenge" >&2; exit 2; }
+    run_check "$name"
+    case $result in
+        ok) cat "$work/output"; echo "  ok      $name" ;;
+        todo) echo "  todo    $name: replace todo (or TODO) with your answer" ;;
+        *) cat "$work/output"; echo "  FAILED  $name" ;;
+    esac
+    [ "$result" = ok ]
+    exit
+fi
+
+solved=0
+count=0
+for name in $checks; do
+    count=$((count + 1))
+    run_check "$name"
+    case $result in
+        ok) solved=$((solved + 1)); echo "  ok      $name" ;;
+        todo) echo "  todo    $name" ;;
+        *) echo "  FAILED  $name"; sed 's/^/        /' "$work/output" ;;
+    esac
+done
+printf '\n%d of %d solved\n' "$solved" "$count"
+[ "$solved" -eq "$count" ]

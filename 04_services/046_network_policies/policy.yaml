@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-frontend
+spec:
+  # The pods this policy protects.
+  podSelector:
+    matchLabels:
+      app: web
+  # Once a policy selects a pod, only the connections it allows get in:
+  # here, from pods labelled role=frontend.
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: frontend

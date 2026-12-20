@@ -1,0 +1,11 @@
+# A pod to send requests from, inside the cluster. It only waits; the
+# trap lets it stop at once when it is deleted.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]

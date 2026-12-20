@@ -1,0 +1,12 @@
+# A pod to send requests from, inside the cluster. The Grafana image has no
+# shell or tools in it, but busybox has wget.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sleep", "3600"]

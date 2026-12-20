@@ -1,0 +1,31 @@
+# Production: the namespace learn-prod, three replicas of the app, and
+# limits on what each one may use.
+namespace: learn-prod
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+replicas:
+  - name: counter
+    count: 3
+
+configMapGenerator:
+  - name: counter
+    behavior: merge
+    literals:
+      - GREETING=Hello from prod
+
+patches:
+  - target:
+      kind: Deployment
+      name: counter
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            memory: 64Mi

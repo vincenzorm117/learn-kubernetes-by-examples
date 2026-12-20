@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+spec:
+  # Init containers run one after another, each to the end, before the
+  # main containers start.
+  initContainers:
+    - name: prepare
+      image: busybox:1.38
+      command: ["sh", "-c", "echo preparing; sleep 3; echo ready"]
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

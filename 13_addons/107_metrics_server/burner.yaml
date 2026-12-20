@@ -1,0 +1,21 @@
+# Two pods to measure: one that keeps a CPU busy, and one that idles.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: burner
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      # An endless loop that does nothing but use CPU time.
+      command: ["sh", "-c", "while true; do :; done"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: idler
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.30-alpine

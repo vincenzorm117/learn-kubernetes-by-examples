@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: parallel
+spec:
+  completions: 4     # it is done when 4 pods have succeeded
+  parallelism: 2     # with at most 2 running at a time
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: busybox:1.38
+          command: ["sh", "-c", "echo working in $HOSTNAME; sleep 2"]

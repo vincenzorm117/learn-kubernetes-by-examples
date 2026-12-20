@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: never
+spec:
+  restartPolicy: Never
+  containers:
+    - name: never
+      # This tag was never built or loaded.
+      image: k8s-learn-local:2.0
+      imagePullPolicy: Never

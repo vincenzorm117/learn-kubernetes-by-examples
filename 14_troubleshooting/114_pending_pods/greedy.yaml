@@ -1,0 +1,12 @@
+# Asks for 100 CPUs, more than any node has.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: greedy
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+      resources:
+        requests:
+          cpu: "100"

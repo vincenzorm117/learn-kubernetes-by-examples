@@ -1,0 +1,10 @@
+# The settings that `helm install --set` and `--values` can change.
+replicas: 2
+greeting: Hello
+
+image:
+  repository: k8s-learn-counter
+  tag: "1.0"
+
+redis:
+  image: redis:8.12-alpine

@@ -1,0 +1,19 @@
+# Attach to the Gateway traefik-gateway, and send requests for the host
+# hello.example to the Service hello.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hello
+spec:
+  parentRefs:
+    - name: traefik-gateway
+  hostnames:
+    - hello.example
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: hello
+          port: 80

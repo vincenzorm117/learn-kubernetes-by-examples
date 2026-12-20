@@ -1,0 +1,15 @@
+# Settings for the grafana chart, in place of its defaults.
+
+# Set up a data source when Grafana starts (provisioning), instead of
+# clicking through Grafana's web pages: the Prometheus server installed by
+# the other chart, which its Service makes reachable as prometheus-server.
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server
+        access: proxy
+        isDefault: true

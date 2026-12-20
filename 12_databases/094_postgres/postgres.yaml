@@ -1,0 +1,60 @@
+# A Service gives the database a stable name, postgres, for clients to use.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            # The image sets up the database the first time it starts, with
+            # this password for the user postgres.
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          # Ready once the server accepts connections over the network.
+          # -h 127.0.0.1 matters: while the image sets up a new database, it
+          # runs a temporary server that only takes local socket
+          # connections, and a plain pg_isready would call that ready.
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+            periodSeconds: 2
+          volumeMounts:
+            # Postgres 18 keeps its data under /var/lib/postgresql.
+            - name: data
+              mountPath: /var/lib/postgresql
+  # Each pod of the StatefulSet gets its own claim, named data-postgres-0.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

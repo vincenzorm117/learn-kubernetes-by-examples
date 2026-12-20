@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report
+spec:
+  schedule: "0 6 * * *"       # every day at 6:00, in cron syntax
+  jobTemplate:                # the Job to make each time
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: report
+              image: busybox:1.38
+              command: ["sh", "-c", "echo making the daily report"]

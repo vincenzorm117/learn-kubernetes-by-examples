@@ -1,0 +1,3 @@
+# Settings that the templates can use, as .Values.replicas and so on.
+replicas: 1
+image: nginx:1.30-alpine

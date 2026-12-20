@@ -1,0 +1,10 @@
+# An issuer that signs each certificate with that certificate's own key. No
+# browser trusts such a certificate, but it needs no outside service, which
+# makes it good for trying things out. A ClusterIssuer belongs to no
+# namespace, so Certificates in every namespace can use it.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: learn-selfsigned
+spec:
+  selfSigned: {}

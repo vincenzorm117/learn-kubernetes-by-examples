@@ -1,0 +1,5 @@
+# Settings for production, on top of the chart's own values.yaml.
+replicas: 3
+service:
+  enabled: true
+color: green

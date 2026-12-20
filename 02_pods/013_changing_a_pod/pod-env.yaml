@@ -1,0 +1,14 @@
+# The same pod, with an environment variable added to its container.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+      env:
+        - name: MODE
+          value: test

@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello
+  template:
+    metadata:
+      labels:
+        app: hello
+    spec:
+      containers:
+        - name: hello
+          image: k8s-learn-hello:1.0
+          ports:
+            - containerPort: 8000
+          # Ready only once the server answers (lesson 063).
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            periodSeconds: 1

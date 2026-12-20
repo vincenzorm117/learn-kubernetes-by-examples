@@ -1,0 +1,58 @@
+# A small web server that does some needless arithmetic for every request,
+# so that busy traffic makes it use CPU. Each pod asks for 100m (a tenth of a
+# CPU), and the autoscaler compares the use with that request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: python
+          image: python:3.14-alpine
+          command:
+            - python
+            - -c
+            - |
+              from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      total = sum(i * i for i in range(200_000))
+                      self.send_response(200)
+                      self.end_headers()
+                      self.wfile.write(f"{total}\n".encode())
+
+                  def log_message(self, *args):
+                      pass
+
+              ThreadingHTTPServer(("", 8000), Handler).serve_forever()
+          ports:
+            - containerPort: 8000
+          # Ready only once the server accepts connections (lesson 063).
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 100m
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8000

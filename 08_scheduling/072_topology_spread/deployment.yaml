@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: even
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: even
+  template:
+    metadata:
+      labels:
+        app: even
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1                        # at most 1 pod more in one place than another
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule  # or ScheduleAnyway, to only prefer it
+          nodeTaintsPolicy: Honor           # leave out nodes this pod cannot use
+          labelSelector:
+            matchLabels:
+              app: even
+      containers:
+        - name: nginx
+          image: nginx:1.30-alpine

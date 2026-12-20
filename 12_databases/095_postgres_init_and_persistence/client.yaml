@@ -1,0 +1,22 @@
+# A pod to run the psql client in. It reads the password from the same
+# Secret; psql takes it from PGPASSWORD.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: client
+      image: postgres:18-alpine
+      command: ["sleep", "3600"]
+      env:
+        - name: PGHOST
+          value: postgres
+        - name: PGUSER
+          value: postgres
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres
+              key: password

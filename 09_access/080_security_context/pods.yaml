@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: locked-down
+spec:
+  terminationGracePeriodSeconds: 1
+  securityContext:          # for every container in the pod
+    runAsUser: 1000
+    runAsGroup: 3000
+    fsGroup: 2000           # volumes are writable by this group
+  containers:
+    - name: app
+      image: busybox:1.38
+      command: ["sleep", "3600"]
+      securityContext:      # for this container only
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: scratch
+          mountPath: /scratch
+  volumes:
+    - name: scratch
+      emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rootless-nginx
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.30-alpine
+      securityContext:
+        runAsNonRoot: true  # refuse to start a container that would run as root

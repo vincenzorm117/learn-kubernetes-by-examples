@@ -1,0 +1,9 @@
+# A pod that runs one container, described in a file.
+apiVersion: v1          # which version of the Kubernetes API this kind is in
+kind: Pod               # what this is
+metadata:
+  name: web             # the pod's name
+spec:                   # what you want: the pod's settings
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

@@ -1,0 +1,11 @@
+# Runs only on a node labelled disktype=ssd, and there is none yet.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: picky
+spec:
+  nodeSelector:
+    disktype: ssd
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

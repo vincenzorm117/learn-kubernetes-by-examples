@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+spec:
+  selector:
+    app: mongo
+  ports:
+    - port: 27017
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongo
+spec:
+  serviceName: mongo
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:8.0
+          ports:
+            - containerPort: 27017
+          envFrom:
+            - secretRef:
+                name: mongo
+          env:
+            # The pod's own IP address, from the downward API (lesson 053).
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          # MongoDB sizes its cache from the memory it may use, so a limit
+          # keeps it from planning for the whole machine.
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          # Ready once MongoDB answers a ping on the pod's own address.
+          # While the image sets up a new database, it runs a temporary
+          # server that listens on 127.0.0.1 only, so pinging 127.0.0.1
+          # would say ready too early. mongosh is slow to start, hence the
+          # longer period and timeout.
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", 'mongosh --quiet --host "$POD_IP" --eval "db.adminCommand({ ping: 1 }).ok"']
+            periodSeconds: 5
+            timeoutSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

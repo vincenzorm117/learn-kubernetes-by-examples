@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: failing
+spec:
+  backoffLimit: 1    # give up after 1 retry: 2 failed pods in all
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: busybox:1.38
+          command: ["sh", "-c", "echo trying; exit 1"]

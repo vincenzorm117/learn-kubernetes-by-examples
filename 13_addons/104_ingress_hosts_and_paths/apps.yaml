@@ -1,0 +1,74 @@
+# Two small web servers, apple and banana, each with a Service. Before nginx
+# starts, the shell writes the fruit's name into its pages: both at / and at
+# /apple/ (or /banana/), so that it answers under either path.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apple
+spec:
+  selector:
+    matchLabels:
+      app: apple
+  template:
+    metadata:
+      labels:
+        app: apple
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.30-alpine
+          command:
+            - sh
+            - -c
+            - |
+              cd /usr/share/nginx/html
+              mkdir apple
+              echo apple > index.html
+              echo apple > apple/index.html
+              exec nginx -g 'daemon off;'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apple
+spec:
+  selector:
+    app: apple
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banana
+spec:
+  selector:
+    matchLabels:
+      app: banana
+  template:
+    metadata:
+      labels:
+        app: banana
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.30-alpine
+          command:
+            - sh
+            - -c
+            - |
+              cd /usr/share/nginx/html
+              mkdir banana
+              echo banana > index.html
+              echo banana > banana/index.html
+              exec nginx -g 'daemon off;'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banana
+spec:
+  selector:
+    app: banana
+  ports:
+    - port: 80

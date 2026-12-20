@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The files to include.
+resources:
+  - deployment.yaml
+  - service.yaml
+
+# A label to add to everything (in metadata only, not in selectors).
+labels:
+  - pairs:
+      course: learn
+
+# Images to change, wherever they are used.
+images:
+  - name: nginx
+    newTag: 1.30-alpine

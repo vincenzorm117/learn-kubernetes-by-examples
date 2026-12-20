@@ -1,0 +1,23 @@
+# Reads the same ConfigMap twice: as an environment variable, and as a file.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reader
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]
+      env:
+        - name: MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: greeting
+              key: message
+      volumeMounts:
+        - name: config
+          mountPath: /config
+  volumes:
+    - name: config
+      configMap:
+        name: greeting

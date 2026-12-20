@@ -1,0 +1,43 @@
+# Two pods on the same node, both using the folder /tmp/learn-hostpath of
+# that node. nodeSelector (lesson 068) puts both on k8s-learn-worker.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: writer
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: k8s-learn-worker
+  restartPolicy: Never
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "echo written by the pod $(hostname) > /data/note.txt"]
+      volumeMounts:
+        - name: node-folder
+          mountPath: /data
+  volumes:
+    - name: node-folder
+      hostPath:
+        path: /tmp/learn-hostpath
+        type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reader
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: k8s-learn-worker
+  restartPolicy: Never
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "sleep 2; cat /data/note.txt"]
+      volumeMounts:
+        - name: node-folder
+          mountPath: /data
+  volumes:
+    - name: node-folder
+      hostPath:
+        path: /tmp/learn-hostpath
+        type: DirectoryOrCreate

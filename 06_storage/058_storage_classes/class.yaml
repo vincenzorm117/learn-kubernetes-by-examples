@@ -1,0 +1,10 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: learn-fast
+# The program that makes the volumes. This one, which kind installs, makes
+# them as folders on a node's disk; in a cloud it would be the cloud's disks.
+provisioner: rancher.io/local-path
+reclaimPolicy: Delete
+# Make the volume only once a pod needs it, on that pod's node.
+volumeBindingMode: WaitForFirstConsumer

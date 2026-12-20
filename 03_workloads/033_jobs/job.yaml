@@ -1,0 +1,12 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: count
+spec:
+  template:
+    spec:
+      restartPolicy: Never    # a Job's pods must use Never or OnFailure
+      containers:
+        - name: count
+          image: busybox:1.38
+          command: ["sh", "-c", "for i in 1 2 3; do echo step $i; sleep 1; done; echo all done"]

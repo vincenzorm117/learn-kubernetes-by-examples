@@ -1,0 +1,25 @@
+# command replaces the image's ENTRYPOINT, and args replaces its CMD.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: greeter
+spec:
+  restartPolicy: Never
+  containers:
+    - name: greeter
+      image: busybox:1.38
+      command: ["echo"]
+      args: ["hello", "from", "the", "args"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shell
+spec:
+  restartPolicy: Never
+  containers:
+    - name: shell
+      image: busybox:1.38
+      # A shell gives you $VARIABLES, pipes and ; between commands.
+      command: ["sh", "-c"]
+      args: ["echo my host name is $HOSTNAME; echo one two three | wc -w"]

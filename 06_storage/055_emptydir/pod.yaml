@@ -1,0 +1,23 @@
+# One container writes a page every second; nginx, in the same pod, serves
+# it. They share the folder through an emptyDir volume.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shared
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.38
+      command: ["sh", "-c", "trap 'exit 0' TERM; while true; do date > /pages/index.html; sleep 1; done"]
+      volumeMounts:
+        - name: pages
+          mountPath: /pages
+    - name: nginx
+      image: nginx:1.30-alpine
+      volumeMounts:
+        - name: pages
+          mountPath: /usr/share/nginx/html
+  volumes:
+    # An empty folder, made when the pod starts and deleted with the pod.
+    - name: pages
+      emptyDir: {}

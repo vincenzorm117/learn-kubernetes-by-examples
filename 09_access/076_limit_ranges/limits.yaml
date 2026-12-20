@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: learn-limits
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: per-container
+  namespace: learn-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:   # filled in when a container asks for nothing
+        memory: 64Mi
+      default:          # the limit filled in when a container sets none
+        memory: 128Mi
+      max:              # no container may set a higher limit
+        memory: 256Mi

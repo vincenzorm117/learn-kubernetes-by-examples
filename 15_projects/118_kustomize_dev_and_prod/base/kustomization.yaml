@@ -1,0 +1,10 @@
+# What every copy of the app has in common.
+resources:
+  - redis.yaml
+  - app.yaml
+
+configMapGenerator:
+  - name: counter
+    literals:
+      - REDIS_HOST=redis
+      - GREETING=Hello

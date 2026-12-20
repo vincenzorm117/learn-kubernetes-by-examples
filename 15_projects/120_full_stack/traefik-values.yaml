@@ -1,0 +1,9 @@
+# Settings for the Traefik chart: make its Service a NodePort, and let its
+# web entry point use node port 30080, which kind forwards to port 30080 on
+# your machine.
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080

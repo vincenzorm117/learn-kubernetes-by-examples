@@ -1,0 +1,45 @@
+#!/bin/sh
+# Create, check or delete the course's cluster:
+#   ./cluster up       create it (kind, in Docker), and point kubectl at it
+#   ./cluster status   show whether it is there
+#   ./cluster down     delete it, with everything in it
+cd "$(dirname "$0")" || exit 1
+
+name=k8s-learn
+
+for tool in docker kind kubectl; do
+    command -v "$tool" >/dev/null || { echo "$tool is not installed; see the README" >&2; exit 1; }
+done
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it and try again." >&2; exit 1; }
+
+exists() {
+    kind get clusters 2>/dev/null | grep -qx "$name"
+}
+
+case "$1" in
+    up)
+        if exists; then
+            echo "the cluster $name is already there"
+            kubectl config use-context "kind-$name"
+        else
+            kind create cluster --config cluster.yaml || exit 1
+        fi
+        kubectl wait --for=condition=Ready nodes --all --timeout=180s
+        ;;
+    status)
+        if exists; then
+            kubectl --context "kind-$name" get nodes
+            echo "kubectl is pointed at: $(kubectl config current-context 2>/dev/null)"
+        else
+            echo "there is no cluster $name; create it with ./cluster up"
+        fi
+        ;;
+    down)
+        exists || { echo "there is no cluster $name"; exit 0; }
+        kind delete cluster --name "$name"
+        ;;
+    *)
+        echo "usage: ./cluster up|status|down" >&2
+        exit 2
+        ;;
+esac

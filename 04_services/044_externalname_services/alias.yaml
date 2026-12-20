@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-db
+spec:
+  # Only a DNS alias: the name shop-db leads to this other name.
+  type: ExternalName
+  externalName: web.default.svc.cluster.local

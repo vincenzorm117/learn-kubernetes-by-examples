@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zoned
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: zoned
+  template:
+    metadata:
+      labels:
+        app: zoned
+    spec:
+      affinity:
+        nodeAffinity:
+          # A rule the scheduler must keep.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: zone
+                    operator: NotIn
+                    values: ["a"]
+                  - key: zone
+                    operator: Exists
+      containers:
+        - name: nginx
+          image: nginx:1.30-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hopeful
+spec:
+  affinity:
+    nodeAffinity:
+      # A wish: the scheduler favours such nodes, but uses others if needed.
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: zone
+                operator: In
+                values: ["c"]
+  containers:
+    - name: nginx
+      image: nginx:1.30-alpine

@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: running
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["true"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: failed
+spec:
+  restartPolicy: Never
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["false"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pending
+spec:
+  # No node has this label, so the pod can never be placed (lesson 068).
+  nodeSelector:
+    disk: no-such-disk
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

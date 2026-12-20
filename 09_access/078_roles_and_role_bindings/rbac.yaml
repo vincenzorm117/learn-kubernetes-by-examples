@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: robot
+---
+# What may be done: read pods, in this namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+rules:
+  - apiGroups: [""]          # "" is the core group, where pods are
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+# Who may do it: the service account robot.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: robot-reads-pods
+subjects:
+  - kind: ServiceAccount
+    name: robot
+    namespace: default
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io

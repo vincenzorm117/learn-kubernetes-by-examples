@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: local
+spec:
+  restartPolicy: Never
+  containers:
+    - name: local
+      image: k8s-learn-local:1.0
+      # The default for an image with a tag: pull only if missing.
+      imagePullPolicy: IfNotPresent

@@ -1,0 +1,22 @@
+# Settings for the Traefik chart, in place of its defaults.
+
+# Reach Traefik through port 30080 on the nodes, as in lesson 103.
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+
+# Read Gateway API resources, and nothing else. The chart then also makes a
+# GatewayClass named traefik, and a Gateway named traefik-gateway that
+# listens for HTTP on Traefik's web port.
+ingressClass:
+  enabled: false
+providers:
+  kubernetesCRD:
+    enabled: false
+  kubernetesIngress:
+    enabled: false
+  kubernetesGateway:
+    enabled: true

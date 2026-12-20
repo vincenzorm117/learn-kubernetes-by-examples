@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: memcached
+spec:
+  selector:
+    app: memcached
+  ports:
+    - port: 11211
+---
+# Memcached keeps everything in memory and forgets it on restart, so it
+# needs no volume: a Deployment is enough.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memcached
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: memcached
+  template:
+    metadata:
+      labels:
+        app: memcached
+    spec:
+      containers:
+        - name: memcached
+          image: memcached:1.6-alpine
+          # Use at most 64 MB for the cache.
+          args: ["-m", "64"]
+          ports:
+            - containerPort: 11211
+          resources:
+            limits:
+              memory: 128Mi
+          # The image has no client to check with, so the probe only checks
+          # that the port takes connections.
+          readinessProbe:
+            tcpSocket:
+              port: 11211
+            periodSeconds: 2

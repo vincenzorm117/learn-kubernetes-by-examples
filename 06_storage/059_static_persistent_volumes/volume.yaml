@@ -1,0 +1,24 @@
+# A volume made by hand: the folder /tmp/learn-static on k8s-learn-worker.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: learn-static
+spec:
+  capacity:
+    storage: 50Mi
+  accessModes: ["ReadWriteOnce"]
+  # No class: only a claim that also asks for no class can have it.
+  storageClassName: ""
+  # The default for hand-made volumes: keep the data when the claim goes.
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /tmp/learn-static
+    type: DirectoryOrCreate
+  # The folder exists on one node only, so pods using it must run there.
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: ["k8s-learn-worker"]

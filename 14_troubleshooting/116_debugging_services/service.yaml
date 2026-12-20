@@ -1,0 +1,11 @@
+# The selector has a typo: wbe instead of web.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: wbe
+  ports:
+    - port: 80
+      targetPort: 80

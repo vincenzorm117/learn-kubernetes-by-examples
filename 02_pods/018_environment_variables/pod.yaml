@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-demo
+spec:
+  restartPolicy: Never
+  containers:
+    - name: env-demo
+      image: busybox:1.38
+      env:
+        - name: GREETING
+          value: hello
+        - name: NAME
+          value: Ada
+        # $(NAME) is filled in by Kubernetes, from a variable defined above.
+        - name: MESSAGE
+          value: "$(GREETING), $(NAME)!"
+      command: ["sh", "-c", "echo \"$MESSAGE\"; echo \"$NAME has ${#NAME} letters\""]

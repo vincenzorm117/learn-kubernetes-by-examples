@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: show-env
+spec:
+  restartPolicy: Never
+  containers:
+    - name: busybox
+      image: busybox:1.38
+      command: ["sh", "-c", "echo \"COLOUR=$COLOUR\"; env | grep -E '^(colour|retries)=' | sort"]
+      env:
+        # One key, under a name of your choosing.
+        - name: COLOUR
+          valueFrom:
+            configMapKeyRef:
+              name: app-settings
+              key: colour
+      # Every key, each under its own name.
+      envFrom:
+        - configMapRef:
+            name: app-settings

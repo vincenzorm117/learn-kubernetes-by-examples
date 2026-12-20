@@ -1,0 +1,12 @@
+# Development: everything in the namespace learn-dev, with its own greeting.
+namespace: learn-dev
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+configMapGenerator:
+  - name: counter
+    behavior: merge
+    literals:
+      - GREETING=Hello from dev

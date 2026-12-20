@@ -1,0 +1,45 @@
+# Four pods: two whose program succeeds (exit code 0), and two whose
+# program fails (exit code 1), each with its own restartPolicy.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: always
+spec:
+  restartPolicy: Always      # the default: start it again, whatever happened
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["sh", "-c", "echo finished; exit 0"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: on-failure
+spec:
+  restartPolicy: OnFailure   # start it again only if it failed
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["sh", "-c", "echo failed; exit 1"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: on-failure-ok
+spec:
+  restartPolicy: OnFailure
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["sh", "-c", "echo finished; exit 0"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: never
+spec:
+  restartPolicy: Never       # never start it again
+  containers:
+    - name: main
+      image: busybox:1.38
+      command: ["sh", "-c", "echo failed; exit 1"]

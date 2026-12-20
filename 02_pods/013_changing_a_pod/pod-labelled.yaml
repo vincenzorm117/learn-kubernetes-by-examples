@@ -1,0 +1,12 @@
+# The same pod, with one more label.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+    team: blue
+spec:
+  containers:
+    - name: web
+      image: nginx:1.30-alpine

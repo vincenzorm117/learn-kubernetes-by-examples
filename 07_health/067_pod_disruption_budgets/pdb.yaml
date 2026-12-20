@@ -1,0 +1,9 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+spec:
+  minAvailable: 2   # never fewer than 2 ready pods, which allows no eviction
+  selector:
+    matchLabels:
+      app: web

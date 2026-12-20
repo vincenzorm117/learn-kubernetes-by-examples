@@ -1,0 +1,58 @@
+# The app's settings, the app with two replicas, and a Service that only
+# the cluster can reach. Traefik reaches it through the Ingress.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: counter
+data:
+  REDIS_HOST: redis
+  GREETING: Hello through Traefik
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: counter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: counter
+  template:
+    metadata:
+      labels:
+        app: counter
+    spec:
+      containers:
+        - name: counter
+          image: k8s-learn-counter:1.0
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: counter
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: counter
+spec:
+  selector:
+    app: counter
+  ports:
+    - port: 80
+      targetPort: 8000

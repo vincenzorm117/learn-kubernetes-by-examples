@@ -1,0 +1,14 @@
+# The kind cluster for this course: ./cluster up
+# One control-plane node and two worker nodes, each a Docker container.
+# Port 30080 on your machine reaches port 30080 on the control-plane node,
+# for the lessons that use a NodePort.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-learn
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+  - role: worker
+  - role: worker

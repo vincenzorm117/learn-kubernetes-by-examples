@@ -1,0 +1,7 @@
+apiVersion: v2
+name: hello
+description: A small chart that runs nginx
+# The version of the chart itself.
+version: 0.1.0
+# The version of the program the chart installs.
+appVersion: "1.30"
